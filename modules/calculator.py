@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from _calc_rs import CalcEngine
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QShortcut
@@ -153,9 +155,17 @@ class CalculatorWindow(QDialog):
         self.engine = CalcEngine()
 
     def _format_result(self, val: float) -> str:
-        """Format a numeric result nicely."""
+        """Format a numeric result with full precision and at least two decimals."""
         if isinstance(val, float):
-            return f"{val:g}"
+            if val != val or val in (float("inf"), float("-inf")):  # noqa: PLR0124
+                return str(val)
+            if val == 0:
+                return "0.00"
+            text = format(Decimal(str(val)), "f")
+            if "." in text:
+                text = text.rstrip("0").rstrip(".")
+            whole, _, frac = text.partition(".")
+            return f"{whole}.{frac.ljust(2, '0')}"
         return str(val)
 
     def _on_calc_enter(self):
@@ -186,7 +196,7 @@ class CalculatorWindow(QDialog):
             result = self.engine.eval(processed)
             self.calc_history.appendPlainText(f"  = {self._format_result(result)}")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             msg = str(e)
             self.calc_history.appendPlainText(f"  Error: {msg}")
 
