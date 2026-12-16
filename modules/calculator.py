@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from _calc_rs import CalcEngine
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QShortcut
@@ -155,15 +153,16 @@ class CalculatorWindow(QDialog):
         self.engine = CalcEngine()
 
     def _format_result(self, val: float) -> str:
-        """Format a numeric result with full precision and at least two decimals."""
+        """Format a numeric result and remove binary floating-point noise."""
         if isinstance(val, float):
             if val != val or val in (float("inf"), float("-inf")):  # noqa: PLR0124
                 return str(val)
             if val == 0:
                 return "0.00"
-            text = format(Decimal(str(val)), "f")
-            if "." in text:
-                text = text.rstrip("0").rstrip(".")
+            # Round to 10 decimal places, then strip zeros.
+            text = f"{val:.10f}".rstrip("0").rstrip(".")
+            if text in ("", "-0"):
+                return "0.00"
             whole, _, frac = text.partition(".")
             return f"{whole}.{frac.ljust(2, '0')}"
         return str(val)
