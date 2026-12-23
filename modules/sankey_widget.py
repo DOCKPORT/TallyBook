@@ -5,7 +5,7 @@ Renders a visual flow from total receipts to individual account
 payment volumes, with interactive hover and selection support.
 """  # noqa: EXE001
 
-from color_system import color_for_percentage
+from color_system import colors_for_values
 from currency import format_percentage
 from PySide6.QtCore import QRect, QRectF, Qt
 from PySide6.QtGui import (
@@ -144,7 +144,10 @@ class SankeyWidget(QWidget):
         current_source_flow_y = source_y
         self.account_zones = []
 
-        for name, volume in data:
+        # Rank-based colors: smallest volume is blue, largest is red
+        volume_colors = colors_for_values([volume for _, volume in data])
+
+        for index, (name, volume) in enumerate(data):
             # Calculate heights
             if total_payment_volume > 0:
                 target_h = max(
@@ -183,11 +186,11 @@ class SankeyWidget(QWidget):
             )
             path.closeSubpath()
 
-            # Determine color based on % (Centralized source of truth)
+            # Percentage shown in labels
             pct = (
                 (volume / self.total_receipts * 100) if self.total_receipts > 0 else 0.0
             )
-            accent_color = color_for_percentage(pct)
+            accent_color = volume_colors[index]
 
             # Flow Gradient (Black to dynamic accent color)
             flow_gradient = QLinearGradient(source_x, 0, target_x, 0)

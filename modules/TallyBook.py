@@ -11,7 +11,7 @@ import ledger_db
 from analytics import AnalyticsPage
 from budgeter import BudgeterPage
 from calculator import CalculatorWindow
-from color_system import color_for_percentage
+from color_system import colors_for_values
 from currency import (
     format_number_as_currency,
     format_percentage,
@@ -302,13 +302,15 @@ class TallyBookWindow(QMainWindow):
                 if index >= 0:
                     self.receipt_account_combo.setCurrentIndex(index)
 
-        for account_id, name, balance in accounts_data:
+        # Rank-based colors: smallest balance is blue, largest is red
+        balance_colors = colors_for_values([balance for _, _, balance in accounts_data])
+
+        for account_index, (account_id, name, balance) in enumerate(accounts_data):
             row = self.accounts_table.rowCount()
             self.accounts_table.insertRow(row)
             
             # Dot Label (Visual only)
-            percentage = (balance / total_balance * 100) if total_balance > 0 else 0.0
-            accent_color = color_for_percentage(percentage)
+            accent_color = balance_colors[account_index]
             
             dot_label = QLabel("●")
             dot_label.setAlignment(Qt.AlignmentFlag.AlignCenter)

@@ -1,3 +1,3 @@
 # TallyBook Versioning Control
-APP_VERSION = "1.4.8"
+APP_VERSION = "1.5.0"
  

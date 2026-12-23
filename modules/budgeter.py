@@ -3,7 +3,7 @@
 Provides the BudgeterPage widget: a projected-income planner with per-account
 allocation spinboxes, percentage indicators, and an allocated/remaining summary.
 """
-from color_system import color_for_percentage
+from color_system import colors_for_values
 from currency import format_percentage
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
@@ -230,7 +230,11 @@ class BudgeterPage(QWidget):
         total_for_pct = income if income > 0 else (total_allocated if total_allocated > 0 else 1.0)
 
         # Update data for the table
-        for item in self.budget_inputs.values():
+        items = list(self.budget_inputs.values())
+        # Rank-based colors: smallest allocation is blue, largest is red
+        allocation_colors = colors_for_values([item[0].value() for item in items])
+
+        for item_index, item in enumerate(items):
             spin = item[0]
             pct_lbl = item[1]
             dot_label = item[3] if len(item) > 3 else None
@@ -240,7 +244,7 @@ class BudgeterPage(QWidget):
             pct = (val / total_for_pct) * 100
             pct_lbl.setText(format_percentage(pct))  # Update table label
 
-            accent_color = color_for_percentage(pct)
+            accent_color = allocation_colors[item_index]
 
             if dot_label:
                 dot_label.setStyleSheet(f"color: {accent_color}; font-size: {self.s(17)}px; background-color: transparent;")
